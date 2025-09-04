@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اصالت سنجی hash - توسعه دهندگان ایتا</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .docs-container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            color: #333;
+            direction: rtl;
+            text-align: right;
+        }
+        
+        .docs-header {
+            border-bottom: 2px solid #2575fc;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .docs-header h1 {
+            color: #2575fc;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .docs-header .subtitle {
+            color: #666;
+            font-size: 1.2rem;
+        }
+        
+        .docs-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            border-right: 4px solid #2575fc;
+        }
+        
+        .docs-section h2 {
+            color: #2575fc;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 8px;
+        }
+        
+        .docs-section h3 {
+            color: #444;
+            font-size: 1.4rem;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .docs-section p {
+            line-height: 1.8;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .code-block {
+            background-color: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            overflow-x: auto;
+            direction: ltr;
+            text-align: left;
+        }
+        
+        .code-block pre {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+        
+        .note-box {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .note-box h4 {
+            color: #856404;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        
+        .note-box p {
+            color: #856404;
+            margin-bottom: 0;
+        }
+        
+        .warning-box {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .warning-box h4 {
+            color: #721c24;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        
+        .warning-box p {
+            color: #721c24;
+            margin-bottom: 0;
+        }
+        
+        .info-box {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .info-box h4 {
+            color: #0c5460;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        
+        .info-box p {
+            color: #0c5460;
+            margin-bottom: 0;
+        }
+        
+        .api-endpoint {
+            background-color: #e9ecef;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            margin: 10px 0;
+            direction: ltr;
+            text-align: left;
+        }
+        
+        .json-block {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            direction: ltr;
+            text-align: left;
+        }
+        
+        .method-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin-left: 5px;
+        }
+        
+        .method-get {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .method-post {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .toc {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .toc h3 {
+            margin-top: 0;
+            color: #2575fc;
+        }
+        
+        .toc ul {
+            list-style-type: none;
+            padding-right: 0;
+        }
+        
+        .toc li {
+            margin-bottom: 8px;
+        }
+        
+        .toc a {
+            color: #2575fc;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .toc a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            .docs-container {
+                margin: 10px;
+                padding: 15px;
+            }
+            
+            .docs-header h1 {
+                font-size: 2rem;
+            }
+            
+            .docs-section {
+                padding: 15px;
+            }
+            
+            .code-block {
+                font-size: 0.85rem;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="docs-container">
+        <div class="docs-header">
+            <h1>اصالت سنجی hash</h1>
+            <div class="subtitle">توسعه دهندگان ایتا - برنامک اصالت سنجی hash</div>
+        </div>
+        
+        <div class="toc">
+            <h3>فهرست مطالب</h3>
+            <ul> href="#introduction">مقدمه</a></li>
+                <li><a href="#method">روش اصالت سنجی</a></li>
+                <li><a href="#api-endpoint">آدرس API</a></li>
+                <li><a href="#parameters">پارامترهای درخواست</a></li>
+                <li><a href="#responses">پاسخ‌های سرور</a></li>
+                <li><a href="#examples">نمونه‌های curl</a></li>
+                <li><a href="#notes">نکات مهم</a></li>
+                <li><a href="#warnings">هشدارها</a></li>
+            </ul>
+        </div>
+        
+        <div class="docs-section" id="introduction">
+            <h2>اصالت سنجی hash</h2>
+            <p>
+                روشی برای اصالت سنجی داده‌های دریافتی از سرور
+            </p>
+            <p>
+                شما می‌توانید با استفاده از این روش مقدار hash را که در مرحله قبل اعتبار سنجی کردید را با سرور چک کنید و از اصالت آن مطمئن شوید
+            </p>
+        </div>
+        
+        <div class="docs-section" id="method">
+            <h2>روش اصالت سنجی</h2>
+            <p>
+                در این روش یک درخواست به آدرس مشخص شده با مقادیر مورد نیاز برای سرور ارسال می‌کنید. در پاسخ، اگر درخواست از طریق ایتا ایجاد شده و کمتر از یک دقیقه از آن گذشته باشد، مقدار بازگشتی نشان دهنده اصالت hash خواهد بود.
+            </p>
+        </div>
+        
+        <div class="docs-section" id="api-endpoint">
+            <h2>آدرس API</h2>
+            <div class="api-endpoint">
+                <span class="method-badge method-post">POST</span>
+                <span class="method-badge method-get">GET</span>
+                https://eitaayar.ir/api/app/verify
+            </div>
+        </div>
+        
+        <div class="docs-section" id="parameters">
+            <h2>پارامترهای درخواست</h2>
+            <p>
+                برای ارسال درخواست به سرور، باید پارامترهای زیر را ارسال کنید:
+            </p>
+            
+            <div class="json-block">
+{
+    "token": "5768337691:AAGDAe6rjxu1cUgxK4BizYi--Utc3J9v5AU", // توکن برنامه شما
+    "hash": "c3bb1efcada7b75eec382110554ab07e57622e982a72cac38ba3e64f51d40bb9", // hash دریافتی
+    "ip": "10.0.0.1" // ip درخواست کاربر
+}
+            </div>
+            
+            <h3>توضیح پارامترها:</h3>
+            <ul>
+                <li><strong>token:</strong> توکن برنامه شما که برای شناسایی برنامه استفاده می‌شود</li>
+                <li><strong>hash:</strong> مقدار hash دریافتی که می بررسی کنید</li>
+                <li><strong>ip:</strong> آدرس IP کاربری که درخواست را ارسال کرده است</li>
+            </ul>
+        </div>
+        
+        <div class="docs-section" id="responses">
+            <h2>پاسخ‌های سرور</h2>
+            <p>
+                در جواب درخواست، اگر شرایط زیر برقرار باشد، پاسخ مثبت دریافت خواهید کرد:
+            </p>
+            <ul>
+                <li>درخواست از طریق ایتا ایجاد شده باشد</li>
+                <li>کمتر از یک دقیقه از ایجاد درخواست گذشته باشد</li>
+            </ul>
+            
+            <h3>پاسخ موفقیت‌آمیز:</h3>
+            <div class="json-block">
+{
+    "ok": true
+}
+            </div>
+            
+            <h3>پاسش ناموفق:</h3>
+            <div class="json-block">
+{
+    "ok": false
+}
+            </div>
+        </div>
+        
+        <div class="docs-section" id="examples">
+            <h2>نمونه‌های curl</h2>
+            <p>
+                سرویس از هر دو صورت زیر پشتیبانی می‌کند. در ضمن شما می‌توانید از هر دو متد GET و POST برای ارسال داده‌ها استفاده کنید.
+            </p>
+            
+            <h3>Query parameter</h3>
+            <div class="code-block">
+<pre>curl --request GET \
+--url 'https://eitaayar.ir/api/app/verify?token=5768337691%3AAAGDAe6rjxu1cUgxK4BizYi--Utc3J9v5AU&hash=c3bb1efcada7b75eec382110554ab07e57622e982a72cac38ba3e64f51d40bb9&ip=10.0.0.1'</pre>
+            </div>
+            
+            <h3>Form url encoded</h3>
+            <div class="code-block">
+<pre>curl --request POST \
+--url https://eitaayar.ir/api/app/verify \
+--header 'Content-Type: application/x-www-form-urlencoded' \
+--data token=5768337691:AAGDAe6rjxu1cUgxK4BizYi--Utc3J9v5AU \
+--data hash=c3bb1efcada7b75eec382110554ab07e57622e982a72cac38ba3e64f51d40bb9 \
+--data ip=10.0.0.1</pre>
+            </div>
+            
+            <h3>Body</h3>
+            <div class="code-block">
+<pre>curl --request POST \
+--url https://eitaayar.ir/api/app/verify \
+--header 'Content-Type: application/json' \
+--data '{
+    "token": "5768337691:AAGDAe6rjxu1cUgxK4BizYi--Utc3J9v5AU",
+    "hash": "c3bb1efcada7b75eec382110554ab07e57622e982a72cac38ba3e64f51d40bb9",
+    "ip": "10.0.0.1"
+}'</pre>
+            </div>
+        </div>
+        
+        <div class="docs-section" id="notes">
+            <h2>نکات مهم</h2>
+            
+            <div class="note-box">
+                <h4>محدودیت زمانی</h4>
+                <p> مهلت درخواست اصالت سنجی از زمان ایجاد 1 دقیقه در نظر گرفته شده است، پس از این زمان حتی اگر اصالت مورد تایید هم باشد مقدار بازگشتی نشان از عدم اصالت سنجی دارد.
+                </p>
+            </div>
+            
+            <div class="note-box">
+                <h4>محدودیت تعداد درخواست</h4>
+                <p>
+                    اصالت سنجی فقط یک بار ممکن است و پس از آن، مقدار بازگشتی نشان از عدم اصالت سنجی دارد.
+                </p>
+            </div>
+            
+            <div class="info-box">
+                <h4>محدودیت IP</h4>
+                <p>
+                    می‌توانید در صورت نیاز، درخواست اصالت سنجی را به یک IP محدود کنید.
+                </p>
+            </div>
+            
+            <div class="info-box">
+                <h4>کاربرد سرویس</h4>
+                <p>
+                    این سرویس صرفا برای امنیت بیشتر طراحی شده و استفاده از آن اجباری نیست.
+                </p>
+            </div>
+        </div>
+        
+        <div class="docs-section" id="warnings">
+            <h2>هشدارها</h2>
+            
+            <div class="warning-box">
+                <h4>محدودیت نرخ درخواست</h4>
+                <p>
+                    این سرویس در ثانیه به حداکثر 20 درخواست پاسخ می‌دهد و پس از آن IP درخواست دهنده برای مدتی مسدود می‌شود.
+                </p>
+            </div>
+            
+            <div class="warning-box">
+                <h4>مقررات استفاده</h4>
+                <p>
+                    استفاده از این سرویس رایگان و تابع مقررات ایتا است و در صورت هرگونه سوءاستفاده احتمالی، کاربر مسدود می‌شود.
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
