@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست احراز هویت HMAC-SHA256 برای برنامک ایتا</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .auth-container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: var(--tg-theme-secondary-bg-color, #f5f5f5);
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .auth-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: var(--tg-theme-bg-color, #ffffff);
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .auth-section h3 {
+            margin-top: 0;
+            color: var(--tg-theme-text-color, #333333);
+            border-bottom: 2px solid var(--tg-theme-link-color, #2481cc);
+            padding-bottom: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: var(--tg-theme-text-color, #333333);
+        }
+        
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+            background-color: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #333333);
+        }
+        
+        .input-group textarea {
+            height: 120px;
+            resize: vertical;
+            font-family: monospace;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: var(--tg-theme-button-color, #2481cc);
+            color: var(--tg-theme-button-text-color, #ffffff);
+        }
+        
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+        
+        .btn-secondary {
+            background-color: var(--tg-theme-secondary-bg-color, #e0e0e0);
+            color: var(--tg-theme-text-color, #333333);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #d0d0d0;
+        }
+        
+        .result-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .result-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .result-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .result-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .example-data {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            border: 1px solid #e9ecef;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-left: 5px;
+        }
+        
+        .status-valid {
+            background-color: #28a745;
+        }
+        
+        .status-invalid {
+            background-color: #dc3545;
+        }
+        
+        .status-pending {
+            background-color: #ffc107;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <h1>تست احراز هویت HMAC-SHA256 برای برنامک ایتا</h1>
+        <p>این صفحه برای تست عملکرد ماژول احراز هویت برنامک ایتا طراحی شده است.</p>
+        
+        <div class="auth-section">
+            <h3>تنظیمات اولیه</h3>
+            <div class="input-group">
+                <label for="bot-token">توکن ربات ایتا:</label>
+                <input type="text" id="bot-token" placeholder="توکن ربات خود را وارد کنید" value="5768337691:AAGDAe6rjxu1cUgxK4BizYi--Utc3J9v5AU">
+            </div>
+            <div class="input-group">
+                <label for="max-age">حداکثر عمر داده‌ها (ثانیه):</label>
+                <input type="number" id="max-age" placeholder="86400" value="86400">
+            </div>
+        </div>
+        
+        <div class="auth-section">
+            <h3>داده‌های اولیه برنامک</h3>
+            <div class="example-data">
+                مثال داده‌های اولیه:
+                auth_date=1709144340
+                &device_id=5d41402abc4b2a76b9719d911017c592
+                &chat_instance=-3788475317572404878
+                &chat_type=private
+                &user=%7B%22id%22%3A279058397%2C%22first_name%22%3A%22%D9%85%D9%87%D8%AF%DB%8C%22%2C%22last_name%22%3A%22%D9%87%D8%A7%D8%B4%D9%85%DB%8C%22%2C%22language_code%22%3A%22fa%22%2C%22allows_write_to_pm%22%3Atrue%7D
+                &hash=c3bb1efcada7b75eec382110554ab07e57622e982a72cac38ba3e64f51d40bb9
+            </div>
+            <div class="input-group">
+                <label for="init-data">داده‌های اولیه:</label>
+                <textarea id="init-data" placeholder="داده‌های اولیه برنامک را اینجا وارد کنید">auth_date=1709144340&device_id=5d41402abc4b2a76b9719d911017c592&chat_instance=-3788475317572404878&chat_type=private&user=%7B%22id%22%3A279058397%2C%22first_name%22%3A%22%D9%85%D9%87%D8%AF%DB%8C%22%2C%22last_name%22%3A%22%D9%87%D8%A7%D8%B4%D9%85%DB%8C%22%2C%22language_code%22%3A%22fa%22%2C%22allows_write_to_pm%22%3Atrue%7D&hash=c3bb1efcada7b75eec382110554ab07e57622e982a72cac38ba3e64f51d40bb9</textarea>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="validateData()">اعتبارسنجی داده‌ها</button>
+                <button class="btn btn-secondary" onclick="parseData()">تجزیه داده‌ها</button>
+                <button class="btn btn-secondary" onclick="loadExample()">بارگذاری مثال</button>
+                <button class="btn btn-secondary" onclick="clearResults()">پاک کردن نتایج</button>
+            </div>
+        </div>
+        
+        <div class="auth-section">
+            <h3>نتایج اعتبارسنجی <span id="validation-status" class="status-indicator status-pending"></span></h3>
+            <div id="validation-result" class="result-box result-info">
+                نتایج اعتبارسنجی اینجا نمایش داده خواهند شد...
+            </div>
+        </div>
+        
+        <div class="auth-section">
+            <h3>اطلاعات کاربر <span id="user-status" class="status-indicator status-pending"></span></h3>
+            <div id="user-info" class="result-box result-info">
+                اطلاعات کاربر اینجا نمایش داده خواهد شد...
+            </div>
+        </div>
+        
+        <div class="auth-section">
+            <h3>اطلاعات چت <span id="chat-status" class="status-indicator status-pending"></span></h3>
+            <div id="chat-info" class="result-box result-info">
+                اطلاعات چت اینجا نمایش داده خواهد شد...
+            </div>
+        </div>
+        
+        <div class="auth-section">
+            <h3>داده‌های تجزیه شده <span id="parsed-status" class="status-indicator status-pending"></span></h3>
+            <div id="parsed-data" class="result-box result-info">
+                داده‌های تجزیه شده اینجا نمایش داده خواهند شد...
+            </div>
+        </div>
+    </div>
+
+    <script src="ita-auth.js"></script>
+    <script>
+        // تابع اعتبارسنجی داده‌ها
+        async function validateData() {
+            const botToken = document.getElementById('bot-token').value;
+            const initData = document.getElementById('init-data').value;
+            const maxAge = parseInt(document.getElementById('max-age').value) || 86400;
+            
+            if (!botToken || !initData) {
+                showResult('validation-result', 'لطفاً توکن ربات و داده‌های اولیه را وارد کنید', 'error');
+                updateStatus('validation-status', 'invalid');
+                return;
+            }
+            
+            try {
+                const itaAuth = new ItaAuth(botToken);
+                
+                // اعتبارسنجی اصلی
+                const isValid = await itaAuth.validateInitData(initData);
+                
+                // اعتبارسنجی با بررسی تاریخ انقضا
+                const isValidWithExpiry = await itaAuth.validateInitDataWithExpiry(initData, maxAge);
+                
+                const result = `اعتبارسنجی اصلی: ${isValid ? '✅ معتبر' : '❌ نامعتبر'}
+اعتبارسنجی با تاریخ انقضا: ${isValidWithExpiry ? '✅ معتبر' : '❌ نامعتبر'}
+حداکثر عمر مجاز: ${maxAge} ثانیه`;
+                
+                showResult('validation-result', result, isValid ? 'success' : 'error');
+                updateStatus('validation-status', isValid ? 'valid' : 'invalid');
+                
+                // نمایش اطلاعات کاربر
+                const userInfo = ItaAuth.getUserFromInitData(initData);
+                if (userInfo) {
+                    showResult('user-info', JSON.stringify(userInfo, null, 2), 'success');
+                    updateStatus('user-status', 'valid');
+                } else {
+                    showResult('user-info', 'اطلاعات کاربر یافت نشد', 'error');
+                    updateStatus('user-status', 'invalid');
+                }
+                
+                // نمایش اطلاعات چت
+                const chatInfo = ItaAuth.getChatInfoFromInitData(initData);
+                if (Object.keys(chatInfo).length > 0) {
+                    showResult('chat-info', JSON.stringify(chatInfo, null, 2), 'success');
+                    updateStatus('chat-status', 'valid');
+                } else {
+                    showResult('chat-info', 'اطلاعات چت یافت نشد', 'error');
+                    updateStatus('chat-status', 'invalid');
+                }
+                
+            } catch (error) {
+                showResult('validation-result', `خطا در اعتبارسنجی: ${error.message}`, 'error');
+                updateStatus('validation-status', 'invalid');
+            }
+        }
+        
+        // تابع تجزیه داده‌ها
+        function parseData() {
+            const initData = document.getElementById('init-data').value;
+            
+            if (!initData) {
+                showResult('parsed-data', 'لطفاً داده‌های اولیه را وارد کنید', 'error');
+                updateStatus('parsed-status', 'invalid');
+                return;
+            }
+            
+            try {
+                const parsedData = ItaAuth.parseInitData(initData);
+                showResult('parsed-data', JSON.stringify(parsedData, null, 2), 'success');
+                updateStatus('parsed-status', 'valid');
+            } catch (error) {
+                showResult('parsed-data', `خطا در تجزیه داده‌ها: ${error.message}`, 'error');
+                updateStatus('parsed-status', 'invalid');
+            }
+        }
+        
+        // تابع بارگذاری مثال
+        function loadExample() {
+            const exampleData = 'auth_date=1709144340&device_id=5d41402abc4b2a76b9719d911017c592&chat_instance=-3788475317572404878&chat_type=private&user=%7B%22id%22%3A279058397%2C%22first_name%22%3A%22%D9%85%D9%87%D8%AF%DB%8C%22%2C%22last_name%22%3A%22%D9%87%D8%A7%D8%B4%D9%85%DB%8C%22%2C%22language_code%22%3A%22fa%22%2C%22allows_write_to_pm%22%3Atrue%7D&hash=c3bb1efcada7b75eec382110554ab07e57622e982a72cac38ba3e64f51d40bb9';
+            document.getElementById('init-data').value = exampleData;
+        }
+        
+        // تابع پاک کردن نتایج
+        function clearResults() {
+            document.getElementById('validation-result').textContent = 'نتایج اعتبارسنجی اینجا نمایش داده خواهند شد...';
+            document.getElementById('user-info').textContent = 'اطلاعات کاربر اینجا نمایش داده خواهد شد...';
+            document.getElementById('chat-info').textContent = 'اطلاعات چت اینجا نمایش داده خواهد شد...';
+            document.getElementById('parsed-data').textContent = 'داده‌های تجزیه شده اینجا نمایش داده خواهند شد...';
+            
+            document.getElementById('validation-result').className = 'result-box result-info';
+            document.getElementById('user-info').className = 'result-box result-info';
+            document.getElementById('chat-info').className = 'result-box result-info';
+            document.getElementById('parsed-data').className = 'result-box result-info';
+            
+            updateStatus('validation-status', 'pending');
+            updateStatus('user-status', 'pending');
+            updateStatus('chat-status', 'pending');
+            updateStatus('parsed-status', 'pending');
+        }
+        
+        // تابع نمایش نتایج
+        function showResult(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `result-box result-${type}`;
+        }
+        
+        // تابع به‌روزرسانی وضعیت
+        function updateStatus(elementId, status) {
+            const element = document.getElementById(elementId);
+            element.className = `status-indicator status-${status}`;
+        }
+        
+        // اجرای خودکار هنگام بارگذاری صفحه
+        document.addEventListener('DOMContentLoaded', () => {
+            // اعمال تم ایتا در صورت وجود
+            if (window.Eitaa && window.Eitaa.WebApp && window.Eitaa.WebApp.themeParams) {
+                const theme = window.Eitaa.WebApp.themeParams;
+                document.documentElement.style.setProperty('--tg-theme-bg-color', theme.bg_color);
+                document.documentElement.style.setProperty('--tg-theme-text-color', theme.text_color);
+                document.documentElement.style.setProperty('--tg-theme-link-color', theme.link_color);
+                document.documentElement.style.setProperty('--tg-theme-button-color', theme.button_color);
+                document.documentElement.style.setProperty('--tg-theme-button-text-color', theme.button_text_color);
+                document.documentElement.style.setProperty('--tg-theme-secondary-bg-color', theme.secondary_bg_color);
+            }
+        });
+    </script>
+</body>
+</html>

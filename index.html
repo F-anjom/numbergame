@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی حدس عدد</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="game-container">
+        <h1>بازی حدس عدد</h1>
+        
+        <!-- بخش نمایش اطلاعات کاربر -->
+        <div class="user-info" id="user-info-container">
+            <div class="user-avatar" id="user-avatar">👤</div>
+            <div class="user-details">
+                <div class="user-name" id="user-name">در حال بارگذاری...</div>
+                <div class="user-username" id="user-username">@username</div>
+            </div>
+        </div>
+        
+        <p>من یک عدد بین 1 تا 100 انتخاب کرده‌ام. آیا می‌توانی آن را حدس بزنی؟</p>
+        
+        <div class="input-section">
+            <input type="number" id="guess-input" min="1" max="100" placeholder="عدد خود را وارد کنید">
+            <button id="guess-button">حدس بزن</button>
+        </div>
+        
+        <div class="feedback-section">
+            <p id="message"></p>
+            <p id="attempts">تعداد تلاش‌ها: 0</p>
+        </div>
+        
+        <div class="game-info">
+            <div class="range-indicator">
+                <span>محدوده: </span>
+                <span id="min-range">1</span>
+                <span> تا </span>
+                <span id="max-range">100</span>
+            </div>
+        </div>
+        
+        <button id="restart-button" class="hidden">بازی جدید</button>
+        
+        <div class="confetti-container" id="confetti"></div>
+    </div>
+
+    <script src="ita-auth.js"></script>
+    <script src="script.js"></script>
+    <script src="ita-config.js"></script>
+</body>
+</html>
